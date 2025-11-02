@@ -1,35 +1,30 @@
 import React, { useState, useEffect } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import ReactPaginate from 'react-paginate'
 import SearchBar from '../SearchBar/SearchBar'
 import MovieGrid from '../MovieGrid/MovieGrid'
 import Loader from '../Loader/Loader'
 import ErrorMessage from '../ErrorMessage/ErrorMessage'
 import MovieModal from '../MovieModal/MovieModal'
-import type { Movie, MovieResponse } from '../../types/movie'
+import type { Movie } from '../../types/movie'
+import type { MovieResponse } from '../../services/movieService'
 import { fetchMovies } from '../../services/movieService'
 import toast, { Toaster } from 'react-hot-toast'
 import css from './App.module.css'
+
 
 const App: React.FC = () => {
   const [query, setQuery] = useState<string>('')
   const [page, setPage] = useState<number>(1)
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null)
-  const [prevData, setPrevData] = useState<MovieResponse>()
 
   const { data, isLoading, isError, isFetching } = useQuery<MovieResponse, Error>({
     queryKey: ['movies', query, page],
     queryFn: () => fetchMovies(query, page),
     enabled: !!query,
-    placeholderData: prevData,
+    placeholderData: keepPreviousData,
   })
 
-  // Зберігаємо останні отримані дані для плавного переходу
-  useEffect(() => {
-    if (data) {
-      setPrevData(data)
-    }
-  }, [data])
 
   const handleSearch = (newQuery: string) => {
     if (!newQuery.trim()) {

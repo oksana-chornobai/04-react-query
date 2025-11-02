@@ -1,5 +1,5 @@
 import axios from 'axios'
-import type { MovieResponse } from '../types/movie'
+import type { Movie } from '../types/movie'
 
 const token = import.meta.env.VITE_TMDB_TOKEN as string | undefined
 
@@ -24,6 +24,13 @@ export async function fetchMovies(query: string, page = 1): Promise<MovieRespons
 
   const response = await api.get<MovieResponse>('/search/movie', { params })
   return response.data
+}
+
+export interface MovieResponse {
+  page: number
+  results: Movie[]
+  total_pages: number
+  total_results: number
 }
 
 console.log(import.meta.env)
